@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX Fitness — Твой результат</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --black:#070707;--dark:#0f0f0f;--card:#141414;
+  --green:#00e87a;--green-dim:rgba(0,232,122,0.15);--green-glow:rgba(0,232,122,0.06);
+  --gray:#555;--gray2:#888;--white:#fff;
+}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:'Inter',sans-serif;overflow-x:hidden;cursor:none}
+
+/* CURSOR */
+.cur-d,.cur-r{position:fixed;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%)}
+.cur-d{width:10px;height:10px;background:var(--green)}
+.cur-r{width:38px;height:38px;border:1px solid rgba(0,232,122,.35);transition:width .3s,height .3s}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:24px 64px;transition:all .4s}
+nav.s{background:rgba(7,7,7,.96);padding:16px 64px;border-bottom:1px solid rgba(255,255,255,.05);backdrop-filter:blur(12px)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:6px;color:var(--green)}
+.nav-l{display:flex;gap:44px;list-style:none}
+.nav-l a{font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--gray);text-decoration:none;transition:color .3s}
+.nav-l a:hover{color:var(--white)}
+.nav-btn{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--black);background:var(--green);border:none;padding:12px 28px;cursor:none;transition:opacity .3s}
+.nav-btn:hover{opacity:.85}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:0 64px}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(0,232,122,.07) 0%,transparent 55%),var(--black)}
+.hero-grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at center,rgba(0,0,0,.4) 0%,transparent 70%)}
+.hero-counter{position:absolute;right:64px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:32px;text-align:right;opacity:0;animation:fadeUp .8s 1.2s forwards}
+.hc-num{font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--green);line-height:1}
+.hc-txt{font-size:9px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--gray);margin-top:4px}
+.hero-content{position:relative;z-index:2;max-width:700px}
+.h-tag{display:flex;align-items:center;gap:12px;font-size:10px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--green);margin-bottom:28px;opacity:0;animation:fadeUp .7s .2s forwards}
+.h-tag::before{content:'';width:32px;height:1px;background:var(--green)}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(80px,11vw,160px);line-height:.88;letter-spacing:1px;margin-bottom:28px;opacity:0;animation:fadeUp .8s .4s forwards}
+h1 .g{color:var(--green)}
+h1 .o{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.15)}
+.h-sub{font-size:15px;font-weight:300;color:var(--gray2);line-height:1.8;max-width:440px;margin-bottom:44px;opacity:0;animation:fadeUp .8s .6s forwards}
+.h-ctas{display:flex;gap:16px;align-items:center;opacity:0;animation:fadeUp .8s .8s forwards}
+.btn-g{background:var(--green);color:var(--black);padding:16px 44px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;border:none;cursor:none;transition:all .3s;position:relative;overflow:hidden}
+.btn-g:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,232,122,.25)}
+.btn-b{background:transparent;color:rgba(255,255,255,.6);padding:16px 32px;font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;border:1px solid rgba(255,255,255,.1);cursor:none;transition:all .3s}
+.btn-b:hover{border-color:rgba(255,255,255,.3);color:var(--white)}
+.hero-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;animation:fadeUp .8s 1.4s forwards}
+.hs-line{width:1px;height:56px;background:linear-gradient(to bottom,var(--green),transparent);animation:pulse2 2s ease-in-out infinite}
+.hs-txt{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gray)}
+
+/* TICKER */
+.ticker{background:var(--green);padding:13px 0;overflow:hidden}
+.ticker-t{display:flex;animation:marquee 18s linear infinite;white-space:nowrap}
+.t-item{display:inline-flex;align-items:center;gap:20px;padding:0 20px;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:4px;color:var(--black)}
+.t-sep{width:4px;height:4px;background:rgba(0,0,0,.3);border-radius:50%}
+
+/* PROGRAMS */
+.programs{padding:130px 64px}
+.s-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:64px}
+.s-tag{font-size:10px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--green);margin-bottom:14px}
+.s-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,6vw,80px);line-height:.9;letter-spacing:1px}
+.s-desc{font-size:13px;font-weight:300;color:var(--gray2);line-height:1.9;max-width:300px;text-align:right}
+.prog-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.prog-card{background:var(--card);padding:36px 28px;position:relative;overflow:hidden;cursor:none;transition:background .4s}
+.prog-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--green);transform:scaleX(0);transition:transform .4s;transform-origin:left}
+.prog-card:hover{background:#1a1a1a}
+.prog-card:hover::after{transform:scaleX(1)}
+.prog-icon{font-size:32px;margin-bottom:20px}
+.prog-n{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;margin-bottom:8px;transition:color .3s}
+.prog-card:hover .prog-n{color:var(--green)}
+.prog-d{font-size:12px;font-weight:300;color:var(--gray2);line-height:1.8;margin-bottom:24px}
+.prog-tag{display:inline-block;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--green);background:var(--green-dim);padding:5px 10px}
+
+/* TRANSFORMATION */
+.transform{padding:130px 64px;background:var(--dark)}
+.tr-inner{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center}
+.tr-visual{position:relative}
+.tr-img{aspect-ratio:4/5;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.tr-img-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0a1a10,#070707)}
+.tr-emoji{font-size:100px;opacity:.06;position:relative;z-index:1}
+.tr-badge{position:absolute;bottom:-20px;right:-20px;background:var(--green);color:var(--black);padding:20px 24px;z-index:2}
+.tb-n{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:1}
+.tb-t{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.tr-steps{margin-top:40px;display:flex;flex-direction:column;gap:20px}
+.tr-step{display:flex;gap:20px;align-items:flex-start}
+.step-n{font-family:'Bebas Neue',sans-serif;font-size:36px;color:rgba(0,232,122,.2);line-height:1;flex-shrink:0;width:40px}
+.step-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.step-d{font-size:12px;font-weight:300;color:var(--gray2);line-height:1.7}
+
+/* TRAINERS */
+.trainers{padding:130px 64px}
+.tr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:64px}
+.trainer-card{position:relative;cursor:none;overflow:hidden}
+.trainer-photo{aspect-ratio:3/4;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.tp-bg{position:absolute;inset:0;transition:transform .6s ease}
+.trainer-card:hover .tp-bg{transform:scale(1.05)}
+.tp-grad{position:absolute;bottom:0;left:0;right:0;height:70%;background:linear-gradient(to top,var(--black),transparent);z-index:2}
+.tp-emoji{font-size:70px;opacity:.08;position:relative;z-index:1}
+.trainer-info{padding:20px 0}
+.tr-name{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:4px}
+.tr-spec{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--green)}
+.tr-bio{font-size:12px;font-weight:300;color:var(--gray2);line-height:1.7;margin-top:8px}
+.tr-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tr-tag{font-size:9px;font-weight:600;letter-spacing:1px;color:var(--green);background:var(--green-dim);padding:4px 8px}
+
+/* PLANS */
+.plans{padding:130px 64px;background:var(--dark)}
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:64px}
+.plan-card{background:var(--card);padding:44px 36px;position:relative;overflow:hidden;cursor:none;transition:all .4s}
+.plan-card.hot{background:#101a13;border:1px solid rgba(0,232,122,.2)}
+.plan-hot-badge{position:absolute;top:20px;right:20px;background:var(--green);color:var(--black);font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 10px}
+.plan-name{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;margin-bottom:8px}
+.plan-card.hot .plan-name{color:var(--green)}
+.plan-price{font-family:'Bebas Neue',sans-serif;font-size:64px;line-height:1;color:var(--white);margin:20px 0 4px}
+.plan-period{font-size:11px;font-weight:400;color:var(--gray2);letter-spacing:1px;margin-bottom:32px}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:40px}
+.plan-features li{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:300;color:var(--gray2)}
+.plan-features li::before{content:'✓';color:var(--green);font-size:12px;font-weight:700;flex-shrink:0}
+.plan-features li.off{opacity:.35}
+.plan-features li.off::before{content:'✗';color:var(--gray)}
+.btn-plan{width:100%;padding:15px;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;border:none;cursor:none;transition:all .3s}
+.plan-card:not(.hot) .btn-plan{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.1)}
+.plan-card:not(.hot) .btn-plan:hover{border-color:var(--green);color:var(--green)}
+.plan-card.hot .btn-plan{background:var(--green);color:var(--black)}
+.plan-card.hot .btn-plan:hover{opacity:.85}
+
+/* SCHEDULE */
+.schedule{padding:130px 64px}
+.sch-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:64px}
+.sch-day{background:var(--card)}
+.sch-day-head{background:#1a1a1a;padding:12px 16px;font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--green);text-align:center}
+.sch-class{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.03);cursor:none;transition:background .3s}
+.sch-class:hover{background:#1c1c1c}
+.sc-time{font-size:10px;font-weight:600;color:var(--green);margin-bottom:4px}
+.sc-name{font-size:11px;font-weight:500;line-height:1.4}
+.sc-trainer{font-size:10px;font-weight:300;color:var(--gray2);margin-top:2px}
+
+/* BOOKING */
+.booking{padding:130px 64px;background:var(--dark);position:relative;overflow:hidden}
+.booking::before{content:'';position:absolute;right:-100px;top:50%;transform:translateY(-50%);width:500px;height:500px;background:radial-gradient(circle,var(--green-glow) 0%,transparent 70%);pointer-events:none}
+.book-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.book-form{background:var(--card);border:1px solid rgba(255,255,255,.04);padding:52px 44px}
+.bf-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;color:var(--green);margin-bottom:6px}
+.bf-sub{font-size:12px;font-weight:300;color:var(--gray2);margin-bottom:36px}
+.f-g{margin-bottom:20px}
+.f-l{display:block;font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gray2);margin-bottom:8px}
+.f-i,.f-s{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);color:var(--white);padding:13px 16px;font-family:'Inter',sans-serif;font-size:13px;font-weight:300;outline:none;transition:border-color .3s;cursor:none;appearance:none}
+.f-i:focus,.f-s:focus{border-color:var(--green)}
+.f-i::placeholder{color:rgba(255,255,255,.15)}
+.f-s option{background:var(--dark)}
+.f-r{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.btn-book{width:100%;padding:18px;background:var(--green);color:var(--black);font-family:'Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;border:none;cursor:none;margin-top:8px;transition:all .3s}
+.btn-book:hover{box-shadow:0 8px 32px rgba(0,232,122,.3)}
+
+/* FOOTER */
+footer{padding:90px 64px 44px;border-top:1px solid rgba(255,255,255,.05)}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;margin-bottom:60px}
+.fl-logo{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:8px;color:var(--green);display:block;margin-bottom:14px}
+.fl-p{font-size:13px;font-weight:300;color:var(--gray2);line-height:1.8;max-width:280px}
+.fh{font-size:9px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--green);margin-bottom:22px}
+.fl{list-style:none;display:flex;flex-direction:column;gap:12px}
+.fl a{font-size:13px;font-weight:300;color:var(--gray2);text-decoration:none;transition:color .3s}
+.fl a:hover{color:var(--white)}
+.fc{font-size:13px;font-weight:300;color:var(--gray2);line-height:2.1}
+.fb{display:flex;align-items:center;justify-content:space-between;padding-top:32px;border-top:1px solid rgba(255,255,255,.05);font-size:11px;font-weight:300;color:var(--gray)}
+.socs{display:flex;gap:16px}
+.sl{width:36px;height:36px;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--gray);text-decoration:none;transition:all .3s;cursor:none}
+.sl:hover{border-color:var(--green);color:var(--green)}
+
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:.3}}
+.rev{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s}
+.rev.on{opacity:1;transform:none}
+
+@media(max-width:768px){
+  nav{padding:18px 24px}
+  .nav-l,.nav-btn{display:none}
+  .hero{padding:0 24px}
+  h1{font-size:72px}
+  .hero-counter{display:none}
+  .programs,.trainers,.plans,.schedule,.booking,.transform,.footer-top{padding:80px 24px}
+  .prog-grid,.plans-grid,.tr-grid{grid-template-columns:1fr}
+  .sch-grid{grid-template-columns:1fr 1fr}
+  .book-inner,.tr-inner{grid-template-columns:1fr}
+  .ft{grid-template-columns:1fr;gap:32px}
+  .fb{flex-direction:column;gap:16px;text-align:center}
+  .s-head,.s-head{flex-direction:column;align-items:flex-start;gap:16px}
+  .s-desc{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="cur-d" id="cd"></div>
+<div class="cur-r" id="cr"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo">APEX</div>
+  <ul class="nav-l">
+    <li><a href="#programs">Программы</a></li>
+    <li><a href="#trainers">Тренеры</a></li>
+    <li><a href="#plans">Тарифы</a></li>
+    <li><a href="#booking">Записаться</a></li>
+  </ul>
+  <button class="nav-btn" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Пробная тренировка</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-content">
+    <div class="h-tag">Фитнес клуб · Москва</div>
+    <h1>СТАНЬ<br><span class="g">СИЛЬНЕЕ</span><br><span class="o">ВЕРСИЕЙ</span><br>СЕБЯ</h1>
+    <p class="h-sub">Современное оборудование, сильные тренеры и программы под любую цель. Результат — не обещание, а система.</p>
+    <div class="h-ctas">
+      <button class="btn-g" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Первая тренировка бесплатно</button>
+      <button class="btn-b" onclick="document.getElementById('programs').scrollIntoView({behavior:'smooth'})">Программы</button>
+    </div>
+  </div>
+  <div class="hero-counter">
+    <div><div class="hc-num">2К+</div><div class="hc-txt">Членов клуба</div></div>
+    <div><div class="hc-num">24</div><div class="hc-txt">Тренера</div></div>
+    <div><div class="hc-num">50+</div><div class="hc-txt">Классов в неделю</div></div>
+  </div>
+  <div class="hero-scroll"><div class="hs-line"></div><div class="hs-txt">Скролл</div></div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-t">
+    <span class="t-item">СИЛОВЫЕ <span class="t-sep"></span></span>
+    <span class="t-item">КАРДИО <span class="t-sep"></span></span>
+    <span class="t-item">CROSSFIT <span class="t-sep"></span></span>
+    <span class="t-item">YOGA <span class="t-sep"></span></span>
+    <span class="t-item">BOXING <span class="t-sep"></span></span>
+    <span class="t-item">STRETCHING <span class="t-sep"></span></span>
+    <span class="t-item">PILATES <span class="t-sep"></span></span>
+    <span class="t-item">ZUMBA <span class="t-sep"></span></span>
+    <span class="t-item">СИЛОВЫЕ <span class="t-sep"></span></span>
+    <span class="t-item">КАРДИО <span class="t-sep"></span></span>
+    <span class="t-item">CROSSFIT <span class="t-sep"></span></span>
+    <span class="t-item">YOGA <span class="t-sep"></span></span>
+    <span class="t-item">BOXING <span class="t-sep"></span></span>
+    <span class="t-item">STRETCHING <span class="t-sep"></span></span>
+    <span class="t-item">PILATES <span class="t-sep"></span></span>
+    <span class="t-item">ZUMBA <span class="t-sep"></span></span>
+  </div>
+</div>
+
+<!-- PROGRAMS -->
+<section class="programs" id="programs">
+  <div class="s-head rev">
+    <div><div class="s-tag">Направления</div><h2 class="s-title">НАШИ<br>ПРОГРАММЫ</h2></div>
+    <p class="s-desc">8 направлений тренировок под любую цель и уровень подготовки.</p>
+  </div>
+  <div class="prog-grid">
+    <div class="prog-card rev"><div class="prog-icon">🏋️</div><div class="prog-n">СИЛОВЫЕ</div><div class="prog-d">Свободные веса, тренажёры, функциональные зоны. Набор массы и рост силы.</div><div class="prog-tag">Все уровни</div></div>
+    <div class="prog-card rev"><div class="prog-icon">🔥</div><div class="prog-n">CROSSFIT</div><div class="prog-d">Высокоинтенсивные WOD-тренировки для выносливости и взрывной силы.</div><div class="prog-tag">Средний+</div></div>
+    <div class="prog-card rev"><div class="prog-icon">🥊</div><div class="prog-n">BOXING</div><div class="prog-d">Техника бокса, груши, спарринги. Идеально для сброса стресса и формы.</div><div class="prog-tag">Все уровни</div></div>
+    <div class="prog-card rev"><div class="prog-icon">🧘</div><div class="prog-n">YOGA & STRETCH</div><div class="prog-d">Восстановление, гибкость, баланс. Идеально как дополнение к силовым.</div><div class="prog-tag">Новички</div></div>
+  </div>
+</section>
+
+<!-- TRANSFORMATION -->
+<section class="transform" id="transform">
+  <div class="tr-inner">
+    <div class="rev">
+      <div class="tr-img">
+        <div class="tr-img-bg"></div>
+        <div class="tr-emoji">💪</div>
+      </div>
+      <div class="tr-badge">
+        <div class="tb-n">90</div>
+        <div class="tb-t">Дней до результата</div>
+      </div>
+    </div>
+    <div class="rev">
+      <div class="s-tag">Как это работает</div>
+      <h2 class="s-title" style="margin-bottom:24px">ТРИ ШАГА<br>К ЦЕЛИ</h2>
+      <p style="font-size:14px;font-weight:300;color:var(--gray2);line-height:1.9">Мы не продаём абонементы — мы строим систему под тебя. С первого дня и до результата.</p>
+      <div class="tr-steps">
+        <div class="tr-step"><div class="step-n">01</div><div><div class="step-title">Диагностика</div><div class="step-d">Оцениваем физическую подготовку, замеры, анализ питания. Ставим чёткую цель.</div></div></div>
+        <div class="tr-step"><div class="step-n">02</div><div><div class="step-title">Персональный план</div><div class="step-d">Тренер составляет программу под твоё тело, расписание и цель.</div></div></div>
+        <div class="tr-step"><div class="step-n">03</div><div><div class="step-title">Трекинг прогресса</div><div class="step-d">Каждые 30 дней — замеры и корректировка плана. Никакого застоя.</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRAINERS -->
+<section class="trainers" id="trainers">
+  <div class="s-head rev">
+    <div><div class="s-tag">Команда</div><h2 class="s-title">НАШИ<br>ТРЕНЕРЫ</h2></div>
+    <p class="s-desc">Сертифицированные профессионалы с реальными результатами у клиентов.</p>
+  </div>
+  <div class="tr-grid">
+    <div class="trainer-card rev">
+      <div class="trainer-photo"><div class="tp-bg" style="background:linear-gradient(135deg,#0a1a10,#070f0a)"></div><div class="tp-grad"></div><div class="tp-emoji">🏋️</div></div>
+      <div class="trainer-info"><div class="tr-name">МАКСИМ ОРЛОВ</div><div class="tr-spec">Head Coach · Силовые</div><div class="tr-bio">7 лет опыта, 200+ клиентов. Мастер спорта по пауэрлифтингу.</div><div class="tr-tags"><span class="tr-tag">Пауэрлифтинг</span><span class="tr-tag">Масса</span><span class="tr-tag">Рельеф</span></div></div>
+    </div>
+    <div class="trainer-card rev">
+      <div class="trainer-photo"><div class="tp-bg" style="background:linear-gradient(135deg,#1a0a10,#0f070a)"></div><div class="tp-grad"></div><div class="tp-emoji">🥊</div></div>
+      <div class="trainer-info"><div class="tr-name">ЕЛЕНА ВОЛКОВА</div><div class="tr-spec">Boxing · Crossfit</div><div class="tr-bio">КМС по боксу, тренер CrossFit L2. 5 лет в индустрии.</div><div class="tr-tags"><span class="tr-tag">Бокс</span><span class="tr-tag">HIIT</span><span class="tr-tag">Похудение</span></div></div>
+    </div>
+    <div class="trainer-card rev">
+      <div class="trainer-photo"><div class="tp-bg" style="background:linear-gradient(135deg,#0a0f1a,#07080f)"></div><div class="tp-grad"></div><div class="tp-emoji">🧘</div></div>
+      <div class="trainer-info"><div class="tr-name">АННА СВЕТЛОВА</div><div class="tr-spec">Yoga · Stretching</div><div class="tr-bio">Сертификат RYT-500, медицинское образование, 6 лет практики.</div><div class="tr-tags"><span class="tr-tag">Йога</span><span class="tr-tag">Пилатес</span><span class="tr-tag">Реабилитация</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section class="plans" id="plans">
+  <div class="s-head rev">
+    <div><div class="s-tag">Стоимость</div><h2 class="s-title">ТАРИФЫ<br>И ЦЕНЫ</h2></div>
+    <p class="s-desc">Прозрачные цены без скрытых платежей. Выбери свой формат.</p>
+  </div>
+  <div class="plans-grid">
+    <div class="plan-card rev">
+      <div class="plan-name">СТАРТ</div>
+      <div class="plan-price">2 900</div>
+      <div class="plan-period">₽ / месяц</div>
+      <ul class="plan-features">
+        <li>Безлимитный зал (будни)</li>
+        <li>Групповые занятия</li>
+        <li>Раздевалка и душ</li>
+        <li class="off">Персональный тренер</li>
+        <li class="off">Нутрициолог</li>
+      </ul>
+      <button class="btn-plan">Выбрать тариф</button>
+    </div>
+    <div class="plan-card hot rev">
+      <div class="plan-hot-badge">Хит продаж</div>
+      <div class="plan-name">PRO</div>
+      <div class="plan-price">4 900</div>
+      <div class="plan-period">₽ / месяц</div>
+      <ul class="plan-features">
+        <li>Безлимитный зал (7 дней)</li>
+        <li>Все групповые занятия</li>
+        <li>2 PT-тренировки в месяц</li>
+        <li>Консультация нутрициолога</li>
+        <li class="off">Приоритетная запись</li>
+      </ul>
+      <button class="btn-plan">Выбрать тариф</button>
+    </div>
+    <div class="plan-card rev">
+      <div class="plan-name">ELITE</div>
+      <div class="plan-price">8 900</div>
+      <div class="plan-period">₽ / месяц</div>
+      <ul class="plan-features">
+        <li>Безлимитный зал (7 дней)</li>
+        <li>Все групповые занятия</li>
+        <li>8 PT-тренировок в месяц</li>
+        <li>Нутрициолог без ограничений</li>
+        <li>Приоритетная запись</li>
+      </ul>
+      <button class="btn-plan">Выбрать тариф</button>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section class="booking" id="booking">
+  <div class="book-inner">
+    <div class="rev">
+      <div class="s-tag">Запись</div>
+      <h2 class="s-title" style="margin-bottom:24px">ПЕРВАЯ<br>ТРЕНИРОВКА<br><span style="color:var(--green)">БЕСПЛАТНО</span></h2>
+      <p style="font-size:14px;font-weight:300;color:var(--gray2);line-height:1.9;max-width:380px">Приходи на пробную тренировку — познакомишься с клубом, тренером и поймёшь подходит ли нам быть вместе.</p>
+    </div>
+    <div class="book-form rev">
+      <div class="bf-title">Записаться</div>
+      <div class="bf-sub">Оставь контакты — свяжемся в течение часа</div>
+      <div class="f-g"><label class="f-l">Имя</label><input class="f-i" placeholder="Алексей"></div>
+      <div class="f-g"><label class="f-l">Телефон</label><input class="f-i" placeholder="+7 (999) 000-00-00"></div>
+      <div class="f-r">
+        <div class="f-g"><label class="f-l">Направление</label><select class="f-s"><option>Силовые</option><option>CrossFit</option><option>Бокс</option><option>Йога</option><option>Не определился</option></select></div>
+        <div class="f-g"><label class="f-l">Цель</label><select class="f-s"><option>Похудение</option><option>Набор массы</option><option>Рельеф</option><option>Выносливость</option><option>Здоровье</option></select></div>
+      </div>
+      <div class="f-g"><label class="f-l">Удобное время</label><select class="f-s"><option>Утро (7–11)</option><option>День (11–17)</option><option>Вечер (17–22)</option></select></div>
+      <button class="btn-book" id="bb" onclick="this.textContent='✓ Записан! Ждём тебя';this.style.background='#1a6b40'">Записаться бесплатно</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft">
+    <div><span class="fl-logo">APEX</span><p class="fl-p">Фитнес клуб нового поколения. Профессиональные тренеры, современное оборудование, реальные результаты с первого месяца.</p></div>
+    <div><div class="fh">Клуб</div><ul class="fl"><li><a href="#">О нас</a></li><li><a href="#">Тренеры</a></li><li><a href="#">Оборудование</a></li><li><a href="#">Расписание</a></li><li><a href="#">Акции</a></li></ul></div>
+    <div><div class="fh">Программы</div><ul class="fl"><li><a href="#">Силовые</a></li><li><a href="#">CrossFit</a></li><li><a href="#">Бокс</a></li><li><a href="#">Йога</a></li><li><a href="#">Детский фитнес</a></li></ul></div>
+    <div><div class="fh">Контакты</div><div class="fc">📍 ул. Ленинградская, 15<br>Москва, БЦ Атриум<br><br>📞 +7 (495) 000-00-00<br><br>⏰ Пн–Пт: 7:00–23:00<br>Сб–Вс: 9:00–21:00</div></div>
+  </div>
+  <div class="fb">
+    <span>© 2024 APEX Fitness. Все права защищены.</span>
+    <div class="socs"><a class="sl" href="#">VK</a><a class="sl" href="#">TG</a><a class="sl" href="#">YT</a></div>
+  </div>
+</footer>
+
+<script>
+const cd=document.getElementById('cd'),cr=document.getElementById('cr');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cd.style.cssText+=`;left:${mx}px;top:${my}px`});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cr.style.cssText+=`;left:${rx}px;top:${ry}px`;requestAnimationFrame(loop)})();
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('s',scrollY>60));
+const obs=new IntersectionObserver(es=>es.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('on'),i*80)}),{threshold:.1});
+document.querySelectorAll('.rev').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
